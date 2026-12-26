@@ -1,0 +1,40 @@
+name: Auto-Update XAUUSD Signals & JSON API
+
+on:
+  schedule:
+    # Run every 15 minutes during the active Forex/Gold trading week (Sun-Fri)
+    - cron: '*/15 * * * 0-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch live XAUUSD data & regenerate docs/api JSON endpoints
+        run: python generate_static_api.py
+
+      - name: Commit & push updated API JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/api
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: auto-update live XAUUSD JSON API"
+            git push
+          fi
