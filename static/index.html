@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAUUSD Precision Signal &amp; Market Area Hub | M1–W1 API</title>
+  <meta name="description" content="Real-time XAUUSD (Gold) Buy/Sell exact entry points, SL/TP1-3, Bullish Demand &amp; Bearish Supply zones across M1, M15, M30, H1, H4, D1, and W1 with built-in REST API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e12;
+      --bg-elev: #11161c;
+      --card: #151b23;
+      --card-hover: #1a212b;
+      --border: #252e3a;
+      --border-soft: #1d2530;
+      --text: #eef2f6;
+      --muted: #8b98a8;
+      --subtle: #647282;
+      --gold: #e3b341;
+      --gold-soft: rgba(227, 179, 65, 0.12);
+      --buy: #16b979;
+      --buy-soft: rgba(22, 185, 121, 0.13);
+      --sell: #ea4c59;
+      --sell-soft: rgba(234, 76, 89, 0.13);
+      --warn: #e5a93c;
+      --warn-soft: rgba(229, 169, 60, 0.13);
+      --neutral: #94a3b8;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body.light {
+      --bg: #f4f6f9;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #dce3ec;
+      --border-soft: #e9eef5;
+      --text: #0f172a;
+      --muted: #526072;
+      --subtle: #788699;
+      --gold: #b8860b;
+      --gold-soft: rgba(184, 134, 11, 0.10);
+      --buy: #0d9460;
+      --buy-soft: rgba(13, 148, 96, 0.11);
+      --sell: #d63645;
+      --sell-soft: rgba(214, 54, 69, 0.11);
+      --warn: #b7791f;
+      --warn-soft: rgba(183, 121, 31, 0.11);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 14px 16px 40px; }
+
+    /* Top Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px; background: var(--gold-soft); border: 1px solid rgba(227,179,65,0.35);
+      display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: 700; font-family: var(--mono); font-size: 13px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .spot-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .spot-price-wrap { display: flex; align-items: baseline; gap: 8px; }
+    .spot-price { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .spot-chg { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+    .status-pill { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+    .dot.open { background: var(--buy); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      font-family: var(--sans); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:hover { background: var(--card-hover); border-color: var(--subtle); }
+    .btn-gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(227,179,65,0.4); }
+    .btn-gold:hover { background: rgba(227,179,65,0.2); }
+
+    /* Timeframe Strip */
+    .tf-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tf-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tf-btn {
+      font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; transition: 0.15s ease; white-space: nowrap;
+    }
+    .tf-btn:hover { color: var(--text); background: var(--card-hover); }
+    .tf-btn.active { background: var(--gold); color: #0b0e12; border-color: var(--gold); }
+    .meta-inline { font-size: 12px; color: var(--muted); }
+
+    /* Hero Signal Grid */
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 1.85fr; gap: 12px; margin-bottom: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+
+    .signal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .signal-badge {
+      display: inline-block; font-family: var(--mono); font-size: 18px; font-weight: 700; letter-spacing: 0.02em;
+      padding: 6px 14px; border-radius: 8px;
+    }
+    .badge-buy { background: var(--buy-soft); color: var(--buy); border: 1px solid rgba(22,185,121,0.35); }
+    .badge-sell { background: var(--sell-soft); color: var(--sell); border: 1px solid rgba(234,76,89,0.35); }
+    .badge-wait { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(229,169,60,0.35); }
+
+    .gauge-wrap { margin-top: 8px; }
+    .gauge-track {
+      position: relative; height: 10px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--sell) 0%, #4b5563 50%, var(--buy) 100%);
+      overflow: visible;
+    }
+    .gauge-pin {
+      position: absolute; top: -4px; width: 4px; height: 18px; border-radius: 2px; background: var(--text);
+      transform: translateX(-50%); box-shadow: 0 0 0 2px var(--bg);
+    }
+    .gauge-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--subtle); margin-top: 6px; font-family: var(--mono); }
+
+    .levels-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .lvl-box {
+      padding: 10px 10px; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border-soft);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .lvl-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .lvl-val { font-size: 16px; font-weight: 700; font-family: var(--mono); }
+    .lvl-sub { font-size: 11px; color: var(--subtle); font-family: var(--mono); }
+    .text-buy { color: var(--buy); }
+    .text-sell { color: var(--sell); }
+    .text-gold { color: var(--gold); }
+    .text-warn { color: var(--warn); }
+
+    /* Bullish / Bearish Area Card */
+    .area-card { margin-bottom: 12px; }
+    .area-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .area-title { font-size: 13px; font-weight: 700; }
+    .area-bar-wrap { position: relative; height: 22px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid var(--border); margin-bottom: 10px; }
+    .zone-bull { width: 38.2%; background: rgba(22, 185, 121, 0.24); display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: var(--buy); }
+    .zone-eq { width: 23.6%; background: rgba(148, 163, 184, 0.14); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--muted); border-left: 1px dashed var(--border); border-right: 1px dashed var(--border); }
+    .zone-bear { width: 38.2%; background: rgba(234, 76, 89, 0.24); display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 11px; font-weight: 600; color: var(--sell); }
+    .price-pin {
+      position: absolute; top: 0; bottom: 0; width: 3px; background: var(--gold); transform: translateX(-50%);
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+    .area-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .area-item { padding: 10px 12px; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border-soft); }
+    .area-item .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .area-item .v { font-size: 14px; font-weight: 700; font-family: var(--mono); }
+    .area-item .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Chart Card */
+    .chart-card { margin-bottom: 12px; padding: 12px 14px; }
+    .chart-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--muted); cursor: pointer; transition: 0.12s;
+    }
+    .chip.on { background: var(--gold-soft); color: var(--gold); border-color: rgba(227,179,65,0.45); }
+    .canvas-box { position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--border-soft); }
+    canvas { display: block; width: 100%; }
+    .chart-hud {
+      position: absolute; top: 8px; left: 10px; pointer-events: none; font-family: var(--mono); font-size: 11px;
+      color: var(--muted); background: rgba(11,14,18,0.72); padding: 3px 8px; border-radius: 5px;
+    }
+    body.light .chart-hud { background: rgba(255,255,255,0.85); }
+
+    /* Multi-TF Matrix */
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .section-head h2 { font-size: 14px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+    tbody tr { cursor: pointer; transition: background 0.12s; }
+    tbody tr:hover { background: var(--card-hover); }
+    tbody tr.active-row { background: var(--gold-soft); }
+    .pill { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+    .pill-buy { background: var(--buy-soft); color: var(--buy); }
+    .pill-sell { background: var(--sell-soft); color: var(--sell); }
+    .pill-wait { background: var(--warn-soft); color: var(--warn); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 12px; padding-bottom: 8px; }
+    .tab-btn {
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--card); color: var(--gold); border-color: var(--border); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .factors-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .factor-card { padding: 12px; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border-soft); }
+    .factor-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .factor-name { font-size: 12px; font-weight: 700; }
+    .factor-val { font-size: 14px; font-weight: 700; font-family: var(--mono); margin-bottom: 3px; }
+    .factor-note { font-size: 11.5px; color: var(--muted); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-box { padding: 12px; border-radius: 9px; background: var(--bg-elev); border: 1px solid var(--border-soft); }
+    .stat-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-box .v { font-size: 20px; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text); font-family: var(--mono); font-size: 13px;
+    }
+
+    pre.code-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: var(--mono); font-size: 12px; overflow-x: auto; max-height: 360px; color: #d1d9e6; line-height: 1.5;
+    }
+    body.light pre.code-box { color: #1e293b; }
+
+    .api-ep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg-elev); border: 1px solid var(--border-soft); margin-bottom: 6px; }
+    .api-ep code { font-family: var(--mono); font-size: 12px; color: var(--gold); }
+
+    .disclaimer {
+      margin-top: 16px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-elev); font-size: 11.5px; color: var(--muted);
+    }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; padding: 9px 14px; border-radius: 8px;
+      background: var(--gold); color: #0b0e12; font-size: 12px; font-weight: 700; display: none; z-index: 99;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .levels-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .factors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 10px 10px 30px; }
+      .levels-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .area-cols { grid-template-columns: 1fr; }
+      .factors-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spot-price { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">Au</div>
+        <div>
+          <h1>XAUUSD Precision Signal &amp; Zone Hub</h1>
+          <p>Exact Entry · SL / TP1–3 · Bullish &amp; Bearish Areas · REST API</p>
+        </div>
+      </div>
+
+      <div class="spot-cluster">
+        <div class="spot-price-wrap">
+          <span class="spot-price mono" id="spotPrice">—</span>
+          <span class="spot-chg mono" id="spotChg">—</span>
+        </div>
+        <span class="status-pill" id="marketPill"><span class="dot" id="marketDot"></span><span id="marketText">Loading…</span></span>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="autoBtn">Auto 30s: ON</button>
+        <button class="btn" id="themeBtn">Light</button>
+        <button class="btn btn-gold" id="refreshBtn">Refresh</button>
+      </div>
+    </header>
+
+    <!-- TIMEFRAME SELECTOR -->
+    <div class="tf-strip">
+      <div class="tf-pills" id="tfPills">
+        <button class="tf-btn" data-tf="1m">M1</button>
+        <button class="tf-btn active" data-tf="15m">M15</button>
+        <button class="tf-btn" data-tf="30m">M30</button>
+        <button class="tf-btn" data-tf="1h">H1</button>
+        <button class="tf-btn" data-tf="4h">H4</button>
+        <button class="tf-btn" data-tf="1d">D1</button>
+        <button class="tf-btn" data-tf="1w">W1</button>
+      </div>
+      <div class="meta-inline mono" id="metaLine">Feed: loading…</div>
+    </div>
+
+    <!-- HERO SIGNAL & EXACT ENTRY -->
+    <section class="hero-grid">
+      <div class="card">
+        <div class="signal-head">
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;">Active Signal · <span id="activeTfLbl">M15</span></div>
+            <span class="signal-badge badge-wait" id="signalBadge">LOADING…</span>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--muted)">Confluence Score</div>
+            <div class="mono" style="font-size:24px;font-weight:700" id="scoreVal">0</div>
+            <div style="font-size:11px;color:var(--subtle)" id="confVal">Confidence —%</div>
+          </div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-track"><div class="gauge-pin" id="gaugePin" style="left:50%"></div></div>
+          <div class="gauge-labels"><span>-100 STRONG SELL</span><span>0 WAIT</span><span>+100 STRONG BUY</span></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">
+          <span style="font-size:12px;color:var(--muted)" id="signalNote">Checking technical alignment…</span>
+          <button class="btn btn-gold" id="copySignalBtn">Copy Signal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:13px;font-weight:700;">Exact Trade Setup <span style="color:var(--muted);font-weight:500" id="setupModeLbl"></span></div>
+          <div class="mono" style="font-size:11.5px;color:var(--muted)" id="atrLbl">ATR(14): —</div>
+        </div>
+        <div class="levels-grid">
+          <div class="lvl-box">
+            <span class="lvl-label">Entry Price</span>
+            <span class="lvl-val text-gold" id="lvlEntry">—</span>
+            <span class="lvl-sub" id="lvlZone">Zone —</span>
+          </div>
+          <div class="lvl-box">
+            <span class="lvl-label">Stop Loss</span>
+            <span class="lvl-val text-sell" id="lvlSL">—</span>
+            <span class="lvl-sub" id="lvlSLPips">— pips</span>
+          </div>
+          <div class="lvl-box">
+            <span class="lvl-label">TP1 (1.5R)</span>
+            <span class="lvl-val text-buy" id="lvlTP1">—</span>
+            <span class="lvl-sub" id="lvlTP1Pips">— pips</span>
+          </div>
+          <div class="lvl-box">
+            <span class="lvl-label">TP2 (2.5R)</span>
+            <span class="lvl-val text-buy" id="lvlTP2">—</span>
+            <span class="lvl-sub" id="lvlTP2Pips">— pips</span>
+          </div>
+          <div class="lvl-box">
+            <span class="lvl-label">TP3 (4.0R)</span>
+            <span class="lvl-val text-buy" id="lvlTP3">—</span>
+            <span class="lvl-sub" id="lvlTP3Pips">— pips</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BULLISH & BEARISH MARKET AREA -->
+    <section class="card area-card">
+      <div class="area-top">
+        <div class="area-title">Market Bullish &amp; Bearish Area — <span id="areaTfLbl" class="text-gold">M15</span> · Structure: <span id="structLbl" class="mono">—</span></div>
+        <div id="curZonePill" class="pill pill-wait">—</div>
+      </div>
+      <div class="area-bar-wrap">
+        <div class="zone-bull">BULLISH / DEMAND</div>
+        <div class="zone-eq">EQUILIBRIUM 50%</div>
+        <div class="zone-bear">BEARISH / SUPPLY</div>
+        <div class="price-pin" id="pricePin" style="left:50%"></div>
+      </div>
+      <div class="area-cols">
+        <div class="area-item">
+          <div class="k text-buy">Bullish Area (Demand / Discount)</div>
+          <div class="v text-buy" id="bullRange">—</div>
+          <div class="s" id="bullOB">Order Block: —</div>
+        </div>
+        <div class="area-item">
+          <div class="k" style="color:var(--muted)">Equilibrium / Flip Level (50%)</div>
+          <div class="v" id="eqMid">—</div>
+          <div class="s" id="eqPos">Current Position: —% of dealing range</div>
+        </div>
+        <div class="area-item">
+          <div class="k text-sell">Bearish Area (Supply / Premium)</div>
+          <div class="v text-sell" id="bearRange">—</div>
+          <div class="s" id="bearOB">Order Block: —</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CHART -->
+    <section class="card chart-card">
+      <div class="chart-toolbar">
+        <div class="toggles" id="chartToggles">
+          <button class="chip on" data-key="zones">Bull/Bear Zones</button>
+          <button class="chip on" data-key="emaFast">EMA 9/21</button>
+          <button class="chip on" data-key="emaSlow">EMA 50/200</button>
+          <button class="chip on" data-key="st">SuperTrend</button>
+          <button class="chip" data-key="bb">Bollinger</button>
+          <button class="chip on" data-key="markers">Buy/Sell Markers</button>
+          <button class="chip on" data-key="levels">Entry/SL/TP</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="chip" id="zoomInBtn">Zoom +</button>
+          <button class="chip" id="zoomOutBtn">Zoom −</button>
+          <button class="chip" id="zoomResetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="mainChart" height="380"></canvas>
+        <div class="chart-hud" id="chartHud">Hover chart for OHLCV</div>
+      </div>
+      <div class="canvas-box" style="margin-top:8px;">
+        <canvas id="oscChart" height="125"></canvas>
+      </div>
+    </section>
+
+    <!-- MULTI-TIMEFRAME MATRIX (ALL 7 TARGET TFs) -->
+    <section class="card" style="margin-bottom:12px;">
+      <div class="section-head">
+        <h2>All-Timeframe Matrix (M1 · M15 · M30 · H1 · H4 · D1 · W1)</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--muted)">Overall Bias:</span>
+          <span class="pill pill-wait" id="overallBiasPill">—</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>TF</th>
+              <th>Signal</th>
+              <th>Score</th>
+              <th>Structure</th>
+              <th>Current Area</th>
+              <th>Bullish Area (Demand)</th>
+              <th>Bearish Area (Supply)</th>
+              <th>Entry</th>
+              <th>SL</th>
+              <th>TP1</th>
+              <th>RSI</th>
+            </tr>
+          </thead>
+          <tbody id="mtfBody">
+            <tr><td colspan="11" style="color:var(--muted)">Loading all 7 timeframes…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DETAIL TABS -->
+    <section class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="factors">Confluence Factors</button>
+        <button class="tab-btn" data-tab="history">Signal History &amp; Stats</button>
+        <button class="tab-btn" data-tab="calc">Lot &amp; Risk Calculator</button>
+        <button class="tab-btn" data-tab="api">API Endpoints &amp; Pine Script</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-factors">
+        <div class="factors-grid" id="factorsGrid"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-history">
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">Signals Tested</div><div class="v" id="stTotal">—</div></div>
+          <div class="stat-box"><div class="k">Win Rate</div><div class="v text-buy" id="stWR">—</div></div>
+          <div class="stat-box"><div class="k">Profit Factor</div><div class="v text-gold" id="stPF">—</div></div>
+          <div class="stat-box"><div class="k">Net R-Multiple</div><div class="v" id="stNetR">—</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (PKT)</th>
+                <th>Type</th>
+                <th>Score</th>
+                <th>Entry</th>
+                <th>SL</th>
+                <th>TP1</th>
+                <th>TP2</th>
+                <th>Outcome</th>
+                <th>R</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-calc">
+        <div class="calc-grid">
+          <div>
+            <div class="field"><label>Account Balance (USD)</label><input id="calcBal" type="number" value="1000" min="10" step="50" /></div>
+            <div class="field"><label>Risk per Trade (%)</label><input id="calcRisk" type="number" value="1" min="0.1" max="10" step="0.25" /></div>
+            <div class="field"><label>Stop Loss Distance (USD per oz, e.g. 10.00 = 100 pips)</label><input id="calcSL" type="number" value="10" min="0.5" step="0.5" /></div>
+            <button class="btn btn-gold" id="syncSLBtn">Sync from Active Signal SL</button>
+          </div>
+          <div class="stats-row" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0;">
+            <div class="stat-box"><div class="k">Recommended Lot Size</div><div class="v text-gold" id="outLot">—</div></div>
+            <div class="stat-box"><div class="k">Risk Amount</div><div class="v text-sell" id="outRiskUsd">—</div></div>
+            <div class="stat-box"><div class="k">TP1 Profit (1.5R)</div><div class="v text-buy" id="outTP1">—</div></div>
+            <div class="stat-box"><div class="k">TP2 Profit (2.5R)</div><div class="v text-buy" id="outTP2">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-api">
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">All endpoints return live CORS-enabled JSON. Click <strong>Test</strong> to inspect live output:</p>
+        <div id="apiList">
+          <div class="api-ep"><code>GET /api/signal?tf=15m</code><button class="btn" onclick="testEndpoint('/api/signal?tf=' + state.tf)">Test</button></div>
+          <div class="api-ep"><code>GET /api/zones?tf=1h</code><button class="btn" onclick="testEndpoint('/api/zones?tf=' + state.tf)">Test</button></div>
+          <div class="api-ep"><code>GET /api/multi-tf</code><button class="btn" onclick="testEndpoint('/api/multi-tf')">Test</button></div>
+          <div class="api-ep"><code>GET /api/candles?tf=15m&amp;limit=120</code><button class="btn" onclick="testEndpoint('/api/candles?tf=' + state.tf + '&limit=60')">Test</button></div>
+          <div class="api-ep"><code>GET /api/price</code><button class="btn" onclick="testEndpoint('/api/price')">Test</button></div>
+          <div class="api-ep"><code>GET /api/pinescript?format=text</code><button class="btn" onclick="loadPine()">Load Pine Script v5</button></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
+          <span class="mono" style="font-size:11.5px;color:var(--muted)" id="apiOutLabel">Response Preview</span>
+          <button class="btn" id="copyApiBtn">Copy Output</button>
+        </div>
+        <pre class="code-box" id="apiOut">Click any endpoint above to inspect the live JSON response or Pine Script v5 indicator code.</pre>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Risk Disclaimer:</strong> XAUUSD (Gold) and Forex trading carry high risk. No technical indicator or API can guarantee 100% exact winning entries. Confluence signals, Bullish/Bearish zones, and historical backtest stats are for analytical &amp; educational reference only — always verify price action and manage lot size carefully.
+    </div>
+  </div>
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const state = {
+      tf: '15m',
+      data: null,
+      mtf: null,
+      auto: true,
+      visibleCount: 110,
+      hoverIdx: -1,
+      show: { zones: true, emaFast: true, emaSlow: true, st: true, bb: false, markers: true, levels: true },
+    };
+
+    const $ = id => document.getElementById(id);
+    const fmt = v => (v == null || Number.isNaN(v)) ? '—' : Number(v).toFixed(2);
+
+    function showToast(msg) {
+      const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 1800);
+    }
+
+    function fmtPKT(ts) {
+      const d = new Date(ts * 1000);
+      return d.toLocaleString('en-GB', { timeZone: 'Asia/Karachi', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function badgeClass(action) {
+      if (action && action.includes('BUY')) return 'badge-buy';
+      if (action && action.includes('SELL')) return 'badge-sell';
+      return 'badge-wait';
+    }
+    function pillClass(action) {
+      if (action && (action.includes('BUY') || action === 'BULLISH_AREA' || action === 'BULLISH')) return 'pill-buy';
+      if (action && (action.includes('SELL') || action === 'BEARISH_AREA' || action === 'BEARISH')) return 'pill-sell';
+      return 'pill-wait';
+    }
+
+    async function loadAll(tf = state.tf) {
+      state.tf = tf;
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+      try {
+        const [cResp, sResp, mResp] = await Promise.all([
+          fetch(`/api/candles?tf=${tf}&limit=220`),
+          fetch(`/api/signal?tf=${tf}`),
+          fetch(`/api/multi-tf`),
+        ]);
+        const candles = await cResp.json();
+        const sig = await sResp.json();
+        const mtf = await mResp.json();
+        state.data = { ...candles, ...sig, bars: candles.bars, overlays: candles.overlays, markers: candles.markers };
+        state.mtf = mtf;
+        renderAll();
+      } catch (e) {
+        $('metaLine').textContent = 'Error loading API: ' + e.message;
+      }
+    }
+
+    function renderAll() {
+      const d = state.data;
+      if (!d) return;
+      const meta = d.meta || {};
+      $('spotPrice').textContent = '$' + fmt(d.price);
+      const chgEl = $('spotChg');
+      chgEl.textContent = `${d.change_abs >= 0 ? '+' : ''}${fmt(d.change_abs)} (${d.change_pct >= 0 ? '+' : ''}${d.change_pct}%)`;
+      chgEl.style.background = d.change_abs >= 0 ? 'var(--buy-soft)' : 'var(--sell-soft)';
+      chgEl.style.color = d.change_abs >= 0 ? 'var(--buy)' : 'var(--sell)';
+
+      $('marketDot').classList.toggle('open', !!meta.market_open);
+      $('marketText').textContent = meta.market_open ? 'Market Open' : 'Weekend Closed';
+      $('metaLine').textContent = `${meta.candles_source || 'live'} · Basis ${meta.basis_offset >= 0 ? '+' : ''}${fmt(meta.basis_offset)}`;
+
+      $('activeTfLbl').textContent = d.tf_label;
+      $('areaTfLbl').textContent = d.tf_label;
+      const sb = $('signalBadge');
+      sb.textContent = d.action;
+      sb.className = 'signal-badge ' + badgeClass(d.action);
+      $('scoreVal').textContent = (d.score >= 0 ? '+' : '') + d.score;
+      $('scoreVal').style.color = d.score >= 18 ? 'var(--buy)' : (d.score <= -18 ? 'var(--sell)' : 'var(--warn)');
+      $('confVal').textContent = `Confidence ${d.confidence}%`;
+      $('gaugePin').style.left = `${((d.score + 100) / 200) * 100}%`;
+
+      const ts = d.trade_setup;
+      $('setupModeLbl').textContent = ts.is_active_signal ? `(${ts.setup_direction} ACTIVE)` : `(WAIT · Projected ${ts.setup_direction})`;
+      $('signalNote').textContent = ts.is_active_signal
+        ? `${d.tf_label} shows ${d.action} alignment. Entry ${fmt(ts.entry)} · SL ${fmt(ts.stop_loss)} · TP1 ${fmt(ts.tp1)}.`
+        : `${d.tf_label} is in equilibrium/chop — wait for confluence before entering.`;
+      $('atrLbl').textContent = `ATR(14): $${fmt(d.atr)} · RSI: ${d.rsi ?? '—'}`;
+      $('lvlEntry').textContent = fmt(ts.entry);
+      $('lvlZone').textContent = `${fmt(ts.entry_zone[0])}–${fmt(ts.entry_zone[1])}`;
+      $('lvlSL').textContent = fmt(ts.stop_loss);
+      $('lvlSLPips').textContent = `${ts.sl_pips} pips ($${fmt(ts.risk_usd_per_oz)})`;
+      $('lvlTP1').textContent = fmt(ts.tp1);
+      $('lvlTP1Pips').textContent = `+${ts.tp1_pips} pips`;
+      $('lvlTP2').textContent = fmt(ts.tp2);
+      $('lvlTP2Pips').textContent = `+${ts.tp2_pips} pips`;
+      $('lvlTP3').textContent = fmt(ts.tp3);
+      $('lvlTP3Pips').textContent = `+${ts.tp3_pips} pips`;
+
+      // Bullish & Bearish Area
+      const ma = d.market_areas;
+      $('structLbl').textContent = ma.structure;
+      const czp = $('curZonePill');
+      czp.textContent = ma.current_zone_label;
+      czp.className = 'pill ' + pillClass(ma.current_zone);
+      $('pricePin').style.left = `${Math.max(1, Math.min(99, ma.position_pct))}%`;
+      $('bullRange').textContent = `${fmt(ma.bullish_area.range_low)} – ${fmt(ma.bullish_area.range_high)}`;
+      $('bullOB').textContent = `Order Block: ${fmt(ma.bullish_area.order_block.low)} – ${fmt(ma.bullish_area.order_block.high)}`;
+      $('eqMid').textContent = fmt(ma.equilibrium);
+      $('eqPos').textContent = `Price at ${ma.position_pct}% of ${fmt(ma.range_low)}–${fmt(ma.range_high)} range`;
+      $('bearRange').textContent = `${fmt(ma.bearish_area.range_low)} – ${fmt(ma.bearish_area.range_high)}`;
+      $('bearOB').textContent = `Order Block: ${fmt(ma.bearish_area.order_block.low)} – ${fmt(ma.bearish_area.order_block.high)}`;
+
+      // Factors
+      $('factorsGrid').innerHTML = (d.factors || []).map(f => `
+        <div class="factor-card">
+          <div class="factor-top">
+            <span class="factor-name">${f.name}</span>
+            <span class="pill ${pillClass(f.bias)}">${f.bias} (${f.weight >= 0 ? '+' : ''}${f.weight})</span>
+          </div>
+          <div class="factor-val">${f.value}</div>
+          <div class="factor-note">${f.note}</div>
+        </div>
+      `).join('');
+
+      // Stats & History
+      const st = d.stats || {};
+      $('stTotal').textContent = st.total_signals ?? '—';
+      $('stWR').textContent = (st.win_rate_pct ?? 0) + '%';
+      $('stPF').textContent = st.profit_factor ?? '—';
+      $('stNetR').textContent = `${(st.net_r_multiple ?? 0) >= 0 ? '+' : ''}${st.net_r_multiple ?? 0}R`;
+      $('stNetR').style.color = (st.net_r_multiple ?? 0) >= 0 ? 'var(--buy)' : 'var(--sell)';
+
+      $('historyBody').innerHTML = (d.history || []).map(h => `
+        <tr>
+          <td class="mono">${fmtPKT(h.t)}</td>
+          <td><span class="pill ${pillClass(h.type)}">${h.type}</span></td>
+          <td class="mono">${h.score >= 0 ? '+' : ''}${h.score}</td>
+          <td class="mono">${fmt(h.entry)}</td>
+          <td class="mono text-sell">${fmt(h.sl)}</td>
+          <td class="mono text-buy">${fmt(h.tp1)}</td>
+          <td class="mono text-buy">${fmt(h.tp2)}</td>
+          <td><span class="pill ${h.r_multiple > 0 ? 'pill-buy' : (h.r_multiple < 0 ? 'pill-sell' : 'pill-wait')}">${h.status}</span></td>
+          <td class="mono" style="color:${h.r_multiple > 0 ? 'var(--buy)' : (h.r_multiple < 0 ? 'var(--sell)' : 'var(--muted)')}">${h.r_multiple > 0 ? '+' : ''}${h.r_multiple}R</td>
+        </tr>
+      `).join('') || '<tr><td colspan="9" style="color:var(--muted)">No historical signals in window.</td></tr>';
+
+      // Multi-TF Matrix
+      if (state.mtf) {
+        const ob = $('overallBiasPill');
+        ob.textContent = `${state.mtf.overall_bias} (${state.mtf.overall_score >= 0 ? '+' : ''}${state.mtf.overall_score})`;
+        ob.className = 'pill ' + pillClass(state.mtf.overall_bias);
+        $('mtfBody').innerHTML = state.mtf.timeframes.map(r => `
+          <tr class="${r.tf === state.tf ? 'active-row' : ''}" onclick="loadAll('${r.tf}')">
+            <td class="mono" style="font-weight:700">${r.label}</td>
+            <td><span class="pill ${pillClass(r.action)}">${r.action}</span></td>
+            <td class="mono" style="color:${r.score >= 18 ? 'var(--buy)' : (r.score <= -18 ? 'var(--sell)' : 'var(--warn)')}">${r.score >= 0 ? '+' : ''}${r.score}</td>
+            <td>${r.structure}</td>
+            <td><span class="pill ${pillClass(r.current_zone)}">${r.current_zone === 'BULLISH_AREA' ? 'BULLISH AREA' : (r.current_zone === 'BEARISH_AREA' ? 'BEARISH AREA' : 'EQUILIBRIUM')}</span></td>
+            <td class="mono text-buy">${fmt(r.bullish_area[0])}–${fmt(r.bullish_area[1])}</td>
+            <td class="mono text-sell">${fmt(r.bearish_area[0])}–${fmt(r.bearish_area[1])}</td>
+            <td class="mono text-gold">${fmt(r.entry)}</td>
+            <td class="mono text-sell">${fmt(r.stop_loss)}</td>
+            <td class="mono text-buy">${fmt(r.tp1)}</td>
+            <td class="mono">${r.rsi ?? '—'}</td>
+          </tr>
+        `).join('');
+      }
+
+      drawCharts();
+      updateCalc();
+    }
+
+    function drawCharts() {
+      const d = state.data;
+      if (!d || !d.bars || !d.bars.length) return;
+      const isLight = document.body.classList.contains('light');
+      const css = getComputedStyle(document.documentElement);
+      const colBg = css.getPropertyValue('--bg').trim();
+      const colGrid = isLight ? 'rgba(15,23,42,0.07)' : 'rgba(148,163,184,0.08)';
+      const colText = css.getPropertyValue('--muted').trim();
+      const colBuy = css.getPropertyValue('--buy').trim();
+      const colSell = css.getPropertyValue('--sell').trim();
+      const colGold = css.getPropertyValue('--gold').trim();
+
+      const mc = $('mainChart');
+      const oc = $('oscChart');
+      const dpr = window.devicePixelRatio || 1;
+      const w = mc.parentElement.clientWidth || 900;
+      const h = 380;
+      const oh = 125;
+      mc.width = w * dpr; mc.height = h * dpr; mc.style.height = h + 'px';
+      oc.width = w * dpr; oc.height = oh * dpr; oc.style.height = oh + 'px';
+
+      const ctx = mc.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = colBg; ctx.fillRect(0, 0, w, h);
+
+      const bars = d.bars;
+      const vis = Math.min(bars.length, Math.max(30, state.visibleCount));
+      const start = bars.length - vis;
+      const padL = 10, padR = 72, padT = 16, padB = 24;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const step = cw / vis;
+      const bw = Math.max(2, step * 0.62);
+
+      let minP = Infinity, maxP = -Infinity;
+      for (let i = start; i < bars.length; i++) {
+        minP = Math.min(minP, bars[i].l);
+        maxP = Math.max(maxP, bars[i].h);
+      }
+      const ts = d.trade_setup;
+      if (state.show.levels && ts) {
+        minP = Math.min(minP, ts.stop_loss, ts.tp1);
+        maxP = Math.max(maxP, ts.stop_loss, ts.tp1);
+      }
+      const pPad = (maxP - minP) * 0.08 || 2;
+      minP -= pPad; maxP += pPad;
+      const yOf = p => padT + ((maxP - p) / (maxP - minP)) * ch;
+      const xOf = idx => padL + (idx - start + 0.5) * step;
+
+      // Bullish / Bearish shaded areas
+      if (state.show.zones && d.market_areas) {
+        const ma = d.market_areas;
+        // Bullish area band
+        const by1 = Math.max(padT, Math.min(padT + ch, yOf(ma.bullish_area.range_high)));
+        const by2 = Math.max(padT, Math.min(padT + ch, yOf(ma.bullish_area.range_low)));
+        if (by2 > by1) {
+          ctx.fillStyle = 'rgba(22, 185, 121, 0.09)';
+          ctx.fillRect(padL, by1, cw, by2 - by1);
+          ctx.fillStyle = colBuy; ctx.font = '600 10px JetBrains Mono, monospace';
+          ctx.fillText('BULLISH / DEMAND AREA', padL + 6, Math.min(by2 - 4, by1 + 12));
+        }
+        // Bearish area band
+        const ry1 = Math.max(padT, Math.min(padT + ch, yOf(ma.bearish_area.range_high)));
+        const ry2 = Math.max(padT, Math.min(padT + ch, yOf(ma.bearish_area.range_low)));
+        if (ry2 > ry1) {
+          ctx.fillStyle = 'rgba(234, 76, 89, 0.09)';
+          ctx.fillRect(padL, ry1, cw, ry2 - ry1);
+          ctx.fillStyle = colSell; ctx.font = '600 10px JetBrains Mono, monospace';
+          ctx.fillText('BEARISH / SUPPLY AREA', padL + 6, Math.max(ry1 + 12, ry2 - 4));
+        }
+        // Equilibrium line
+        const eqy = yOf(ma.equilibrium);
+        if (eqy >= padT && eqy <= padT + ch) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+          ctx.beginPath(); ctx.moveTo(padL, eqy); ctx.lineTo(padL + cw, eqy); ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // Grid + right price axis
+      ctx.strokeStyle = colGrid; ctx.lineWidth = 1;
+      ctx.fillStyle = colText; ctx.font = '11px JetBrains Mono, monospace';
+      for (let g = 0; g <= 5; g++) {
+        const p = minP + ((maxP - minP) * g) / 5;
+        const y = yOf(p);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + cw, y); ctx.stroke();
+        ctx.fillText(p.toFixed(2), padL + cw + 6, y + 4);
+      }
+
+      // Bollinger Bands
+      const ov = d.overlays || {};
+      const drawLine = (arr, color, width = 1.3, dash = []) => {
+        if (!arr) return;
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+        ctx.beginPath(); let started = false;
+        for (let i = start; i < bars.length; i++) {
+          const v = arr[i]; if (v == null) { started = false; continue; }
+          const x = xOf(i), y = yOf(v);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+      };
+      if (state.show.bb) {
+        drawLine(ov.bb_upper, 'rgba(148,163,184,0.45)', 1, [3, 3]);
+        drawLine(ov.bb_lower, 'rgba(148,163,184,0.45)', 1, [3, 3]);
+      }
+
+      // Candles
+      for (let i = start; i < bars.length; i++) {
+        const b = bars[i], x = xOf(i);
+        const up = b.c >= b.o;
+        const col = up ? colBuy : colSell;
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, yOf(b.h)); ctx.lineTo(x, yOf(b.l)); ctx.stroke();
+        const yt = yOf(Math.max(b.o, b.c)), yb = yOf(Math.min(b.o, b.c));
+        ctx.fillRect(x - bw / 2, yt, bw, Math.max(1.5, yb - yt));
+      }
+
+      // Overlays
+      if (state.show.emaFast) { drawLine(ov.ema9, '#f59e0b', 1.2); drawLine(ov.ema21, '#38bdf8', 1.2); }
+      if (state.show.emaSlow) { drawLine(ov.ema50, '#c084fc', 1.5); drawLine(ov.ema200, '#94a3b8', 1.5); }
+      if (state.show.st && ov.supertrend) {
+        for (let i = start + 1; i < bars.length; i++) {
+          const v1 = ov.supertrend[i - 1], v2 = ov.supertrend[i];
+          if (v1 == null || v2 == null) continue;
+          ctx.strokeStyle = ov.supertrend_dir[i] === 1 ? colBuy : colSell;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(xOf(i - 1), yOf(v1)); ctx.lineTo(xOf(i), yOf(v2)); ctx.stroke();
+        }
+      }
+
+      // Buy / Sell Entry markers
+      if (state.show.markers && d.markers) {
+        for (const m of d.markers) {
+          if (m.i < start || m.i >= bars.length) continue;
+          const x = xOf(m.i);
+          const isBuy = m.type === 'BUY';
+          const y = isBuy ? yOf(bars[m.i].l) + 12 : yOf(bars[m.i].h) - 12;
+          ctx.fillStyle = isBuy ? colBuy : colSell;
+          ctx.beginPath();
+          if (isBuy) { ctx.moveTo(x, y - 8); ctx.lineTo(x - 6, y + 3); ctx.lineTo(x + 6, y + 3); }
+          else { ctx.moveTo(x, y + 8); ctx.lineTo(x - 6, y - 3); ctx.lineTo(x + 6, y - 3); }
+          ctx.closePath(); ctx.fill();
+        }
+      }
+
+      // Active Entry / SL / TP lines
+      if (state.show.levels && ts) {
+        const tagLine = (price, label, color, dash = [5, 4]) => {
+          const y = yOf(price);
+          if (y < padT || y > padT + ch) return;
+          ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash(dash);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + cw, y); ctx.stroke(); ctx.restore();
+          ctx.fillStyle = color; ctx.fillRect(padL + cw + 1, y - 8, 69, 16);
+          ctx.fillStyle = '#0b0e12'; ctx.font = '700 10px JetBrains Mono, monospace';
+          ctx.fillText(label, padL + cw + 4, y + 3.5);
+        };
+        tagLine(ts.entry, `E ${ts.entry.toFixed(1)}`, colGold, []);
+        tagLine(ts.stop_loss, `SL ${ts.stop_loss.toFixed(1)}`, colSell);
+        tagLine(ts.tp1, `T1 ${ts.tp1.toFixed(1)}`, colBuy);
+        tagLine(ts.tp2, `T2 ${ts.tp2.toFixed(1)}`, colBuy);
+      }
+
+      // Time axis labels
+      ctx.fillStyle = colText; ctx.font = '10.5px JetBrains Mono, monospace';
+      const labelEvery = Math.max(1, Math.floor(vis / 6));
+      for (let i = start; i < bars.length; i += labelEvery) {
+        ctx.fillText(fmtPKT(bars[i].t), Math.max(padL, xOf(i) - 28), h - 7);
+      }
+
+      // Crosshair
+      if (state.hoverIdx >= start && state.hoverIdx < bars.length) {
+        const hx = xOf(state.hoverIdx);
+        ctx.save(); ctx.strokeStyle = 'rgba(227,179,65,0.4)'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + ch); ctx.stroke(); ctx.restore();
+      }
+
+      // Oscillator pane (RSI + MACD Histogram)
+      const octx = oc.getContext('2d');
+      octx.scale(dpr, dpr);
+      octx.fillStyle = colBg; octx.fillRect(0, 0, w, oh);
+      const opT = 18, opB = 12, och = oh - opT - opB;
+      const rsiY = v => opT + ((100 - v) / 100) * och;
+      // 70 / 30 lines
+      octx.strokeStyle = colGrid;
+      [30, 50, 70].forEach(lv => { octx.beginPath(); octx.moveTo(padL, rsiY(lv)); octx.lineTo(padL + cw, rsiY(lv)); octx.stroke(); });
+      octx.fillStyle = colText; octx.font = '10.5px JetBrains Mono, monospace';
+      octx.fillText(`RSI(14): ${d.rsi ?? '—'}  |  MACD Hist: ${ov.macd_hist?.[bars.length - 1] ?? '—'}`, padL + 2, 12);
+      octx.fillText('70', padL + cw + 6, rsiY(70) + 4);
+      octx.fillText('30', padL + cw + 6, rsiY(30) + 4);
+
+      // MACD hist scaled subtly around 50
+      let maxH = 0.001;
+      for (let i = start; i < bars.length; i++) if (ov.macd_hist?.[i] != null) maxH = Math.max(maxH, Math.abs(ov.macd_hist[i]));
+      for (let i = start; i < bars.length; i++) {
+        const mh = ov.macd_hist?.[i]; if (mh == null) continue;
+        const barH = (mh / maxH) * (och * 0.34);
+        const y0 = opT + och / 2;
+        octx.fillStyle = mh >= 0 ? 'rgba(22,185,121,0.32)' : 'rgba(234,76,89,0.32)';
+        octx.fillRect(xOf(i) - bw / 2, mh >= 0 ? y0 - barH : y0, bw, Math.abs(barH));
+      }
+
+      // RSI line
+      octx.strokeStyle = colGold; octx.lineWidth = 1.5; octx.beginPath(); let rs = false;
+      for (let i = start; i < bars.length; i++) {
+        const r = ov.rsi14?.[i]; if (r == null) continue;
+        const x = xOf(i), y = rsiY(r);
+        if (!rs) { octx.moveTo(x, y); rs = true; } else octx.lineTo(x, y);
+      }
+      octx.stroke();
+
+      // Store geometry for hover
+      mc._meta = { start, vis, padL, cw, step };
+    }
+
+    $('mainChart').addEventListener('mousemove', e => {
+      const mc = e.target; const m = mc._meta; if (!m || !state.data) return;
+      const rect = mc.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const idx = Math.floor((x - m.padL) / m.step) + m.start;
+      if (idx >= m.start && idx < state.data.bars.length) {
+        state.hoverIdx = idx;
+        const b = state.data.bars[idx];
+        const rsi = state.data.overlays.rsi14?.[idx];
+        $('chartHud').textContent = `${fmtPKT(b.t)} PKT · O:${fmt(b.o)} H:${fmt(b.h)} L:${fmt(b.l)} C:${fmt(b.c)} · RSI:${rsi ?? '—'}`;
+        drawCharts();
+      }
+    });
+    $('mainChart').addEventListener('mouseleave', () => { state.hoverIdx = -1; $('chartHud').textContent = 'Hover chart for OHLCV'; drawCharts(); });
+
+    // Events
+    document.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => loadAll(b.dataset.tf)));
+    document.querySelectorAll('#chartToggles .chip').forEach(c => c.addEventListener('click', () => {
+      const k = c.dataset.key; state.show[k] = !state.show[k]; c.classList.toggle('on', state.show[k]); drawCharts();
+    }));
+    $('zoomInBtn').onclick = () => { state.visibleCount = Math.max(30, state.visibleCount - 25); drawCharts(); };
+    $('zoomOutBtn').onclick = () => { state.visibleCount = Math.min(220, state.visibleCount + 25); drawCharts(); };
+    $('zoomResetBtn').onclick = () => { state.visibleCount = 110; drawCharts(); };
+    $('refreshBtn').onclick = () => loadAll(state.tf);
+    $('themeBtn').onclick = () => {
+      document.body.classList.toggle('light');
+      $('themeBtn').textContent = document.body.classList.contains('light') ? 'Dark' : 'Light';
+      drawCharts();
+    };
+    $('autoBtn').onclick = () => { state.auto = !state.auto; $('autoBtn').textContent = `Auto 30s: ${state.auto ? 'ON' : 'OFF'}`; };
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); $('tab-' + b.dataset.tab).classList.add('active');
+    }));
+
+    $('copySignalBtn').onclick = () => {
+      if (!state.data) return;
+      const d = state.data, ts = d.trade_setup, ma = d.market_areas;
+      const txt = [
+        `XAUUSD ${d.tf_label} — ${d.action} (Score ${d.score >= 0 ? '+' : ''}${d.score})`,
+        `Entry: ${fmt(ts.entry)} (Zone ${fmt(ts.entry_zone[0])}–${fmt(ts.entry_zone[1])})`,
+        `SL: ${fmt(ts.stop_loss)} (${ts.sl_pips} pips)`,
+        `TP1: ${fmt(ts.tp1)} | TP2: ${fmt(ts.tp2)} | TP3: ${fmt(ts.tp3)}`,
+        `Bullish Area: ${fmt(ma.bullish_area.range_low)}–${fmt(ma.bullish_area.range_high)}`,
+        `Bearish Area: ${fmt(ma.bearish_area.range_low)}–${fmt(ma.bearish_area.range_high)}`,
+      ].join('\n');
+      navigator.clipboard?.writeText(txt);
+      showToast('Signal copied!');
+    };
+
+    function updateCalc() {
+      const bal = parseFloat($('calcBal').value) || 0;
+      const riskPct = parseFloat($('calcRisk').value) || 0;
+      const slUsd = Math.max(0.1, parseFloat($('calcSL').value) || 1);
+      const riskUsd = bal * (riskPct / 100);
+      // 1.00 standard XAUUSD lot = 100 oz -> $1 move = $100
+      const lots = riskUsd / (slUsd * 100);
+      $('outLot').textContent = lots.toFixed(2) + ' lots';
+      $('outRiskUsd').textContent = '$' + riskUsd.toFixed(2);
+      $('outTP1').textContent = '+$' + (riskUsd * 1.5).toFixed(2);
+      $('outTP2').textContent = '+$' + (riskUsd * 2.5).toFixed(2);
+    }
+    ['calcBal', 'calcRisk', 'calcSL'].forEach(id => $(id).addEventListener('input', updateCalc));
+    $('syncSLBtn').onclick = () => { if (state.data) { $('calcSL').value = state.data.trade_setup.risk_usd_per_oz; updateCalc(); showToast('SL synced'); } };
+
+    async function testEndpoint(path) {
+      $('apiOutLabel').textContent = 'GET ' + path;
+      $('apiOut').textContent = 'Fetching…';
+      try {
+        const r = await fetch(path);
+        const j = await r.json();
+        $('apiOut').textContent = JSON.stringify(j, null, 2);
+      } catch (e) { $('apiOut').textContent = 'Error: ' + e.message; }
+    }
+    async function loadPine() {
+      $('apiOutLabel').textContent = 'GET /api/pinescript?format=text';
+      const r = await fetch('/api/pinescript?format=text');
+      $('apiOut').textContent = await r.text();
+    }
+    $('copyApiBtn').onclick = () => { navigator.clipboard?.writeText($('apiOut').textContent); showToast('Output copied!'); };
+
+    window.addEventListener('resize', () => drawCharts());
+    setInterval(() => { if (state.auto) loadAll(state.tf); }, 30000);
+    loadAll('15m');
+  </script>
+</body>
+</html>
